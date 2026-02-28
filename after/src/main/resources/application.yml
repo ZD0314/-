@@ -1,0 +1,56 @@
+# 服务器配置
+server:
+  port: 8080
+  servlet:
+    context-path: /api  # 所有接口统一加前缀，方便前端反向代理
+
+# 数据库配置
+spring:
+  datasource:
+    # 数据库驱动
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址 (注意 nursing_home_db 改为你建立的数据库名)
+    # useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai 必填，防止乱码和时区错误
+    url: jdbc:mysql://localhost:3306/yly?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false
+    # 账号
+    username: root
+    # 【重要】这里填你的数据库密码
+    password: 123456
+    # Druid 连接池配置
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+  # JSON 处理配置 (让后端返回的时间格式化为 2023-12-01 12:00:00)
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  # 打印 SQL 日志 (开发环境开启，方便调试，看到具体的 SQL 语句)
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 开启驼峰命名自动转换 (database_field -> databaseField)
+    map-underscore-to-camel-case: true
+  # Mapper XML 文件的位置 (稍后我们会创建这个文件夹)
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类所在的包 (根据你的实际包名修改，例如 com.example.nursing.entity)
+  type-aliases-package: com.example.nursing.entity
+  global-config:
+    db-config:
+      # 主键生成策略 (自增)
+      id-type: auto
+      # 逻辑删除字段 (0未删除 1已删除，配合你的数据库设计)
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 文件上传限制 (后续上传老人照片用)
+spring.servlet.multipart:
+  max-file-size: 10MB
+  max-request-size: 10MB
